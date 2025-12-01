@@ -1,0 +1,42 @@
+name: Deploy-AWS-SAM-Application
+
+on:
+  push:
+    branches:
+      - "main"
+
+env:
+  SAM_CLI_TELEMETRY: 0
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    environment: main
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-1
+          role-session-name: SamDeploy
+      - run: |
+          cd sam-app/hello-world
+          npm install
+          cd ../..
+      - run: sam build --use-container
+        working-directory: sam-app
+      - run: sam deploy --stack-name ${{ vars.STACK_NAME }} --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset
+        working-directory: sam-app
