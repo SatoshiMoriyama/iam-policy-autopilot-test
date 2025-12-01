@@ -32,11 +32,7 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ap-northeast-1
           role-session-name: SamDeploy
-      - run: |
-          cd sam-app/hello-world
-          npm install
-          cd ../..
       - run: sam build --use-container
-        working-directory: sam-app
+        working-directory: packages/sam-app
       - run: sam deploy --stack-name ${{ vars.STACK_NAME }} --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset
-        working-directory: sam-app
+        working-directory: packages/sam-app
